@@ -30,7 +30,7 @@ struct FlexVehicleData {
 
 class VgateObdBle {
 public:
-    static constexpr int MAX_LOG_LINES = 11;
+    static constexpr int MAX_LOG_LINES = 13;
 
     void begin(bool startInDemo = false);
     void update();

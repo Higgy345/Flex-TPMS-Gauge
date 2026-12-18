@@ -1,35 +1,46 @@
 # 2018 Ford Flex (3.5L NA / 6F50) Round OBD2 BLE Gauge
 
-Custom auxiliary gauge built on an **ESP32-C3 Super Mini** and a **1.28" 240x240 Round IPS TFT (GC9A01)** communicating wirelessly with a **Vgate iCar Pro BLE 4.0** OBD2 adapter.
+Custom auxiliary round gauge built on a **Waveshare ESP32-S3-Touch-AMOLED-1.75** (native 466×466 CO5300 AMOLED) communicating wirelessly with a **Vgate iCar Pro BLE 4.0** OBD2 adapter.
 
 ---
 
-## 1. Wiring Diagram (ESP32-C3 Super Mini to 1.28" GC9A01 Round TFT)
+## 1. Hardware & Display
 
-| 1.28" Round TFT Pin | ESP32-C3 Super Mini Pin | Function |
-| :--- | :--- | :--- |
-| **VCC** | `3V3` | 3.3V Power |
-| **GND** | `GND` | Ground |
-| **SCL / SCK / CLK** | `GPIO 4` | Hardware SPI Clock |
-| **SDA / MOSI / DIN** | `GPIO 6` | Hardware SPI MOSI |
-| **CS** | `GPIO 7` | Chip Select |
-| **DC** | `GPIO 2` | Data / Command |
-| **RST** | `GPIO 3` | Reset |
-| **BLK** *(if present)* | `GPIO 1` (or `3V3`) | Backlight PWM |
+- **Board:** Waveshare ESP32-S3-Touch-AMOLED-1.75 (16 MB Flash, 8 MB OPI PSRAM)
+- **Display:** Integrated 1.75" 466×466 round CO5300 AMOLED driven over QSPI (`GPIO 4–7`, `GPIO 12`, `GPIO 38`, `GPIO 39`) — no external TFT or backlight wiring required
+- **Renderer:** Native 466×466 16-bit full-frame LovyanGFX sprite allocated in OPI PSRAM with anti-aliased UI elements, AMOLED true-black background, and smooth vector/GFX typography
+- **Control:** Onboard `BOOT` button (`GPIO 0`)
+- **OBD2 Adapter:** Vgate iCar Pro BLE 4.0 (auto-discovered via BLE GATT Service `0x18F0` / device name)
 
 ---
 
-## 2. Gauge Views & Controls (Onboard `BOOT` Button - GPIO 9)
+## 2. Gauge Views & Controls (`BOOT` Button — GPIO 0)
 
-* **Short Press (`BOOT` button):** Cycles between 3 screens:
-  1. **All-in-One Dashboard:** Top-down Ford Flex silhouette with 4 color-coded individual tire pressures (`LF`, `RF`, `LR`, `RR`), plus **Coolant Temp** & **Trans Temp** at the top, and **Intake Air Temp** & **Battery Voltage** at the bottom.
-  2. **Big 4-Corner TPMS Screen:** Extra-large font for the 4 tire pressures (`FL`, `FR`, `RL`, `RR`).
-  3. **3.5L / 6F50 Vitals Screen:** Large readouts for Transmission Fluid Temp, Engine Coolant Temp, Intake Air Temp, and Battery Voltage.
-* **Long Press (`BOOT` button for 1.2 sec):** Toggles **Bench Demo Mode** on/off so you can test the screens and color alerts on your desk before plugging into the car.
+Every screen features an outer status ring (Ford Blue when live, Amber in Demo Mode or on warnings, Red on critical alerts), a bottom BLE/OBD status pill, and page indicator dots.
+
+- **Short Press (`BOOT` button):** Cycles through 4 screens:
+  1. **All-in-One Dashboard** *(default boot screen)*: Top-down 2018 Ford Flex silhouette with 4 color-coded wheels and corner TPMS cards (`LF`, `RF`, `LR`, `RR`), **Coolant Temp** & **6F50 Trans Temp** with range bars at the top, and **Intake Air Temp** & **Battery Voltage** at the bottom.
+  2. **Big 4-Corner TPMS:** Extra-large corner tire pressure readouts (`FRONT L`, `FRONT R`, `REAR L`, `REAR R`) with per-tire pressure bars marked at the `35 PSI` target and alert card highlights.
+  3. **3.5L / 6F50 Vitals:** Four stacked vital cards for **Trans Fluid Temp**, **Engine Coolant Temp**, **Intake Air Temp**, and **Battery Voltage** with range progress bars.
+  4. **BLE / ELM Debug Log:** Live 13-line diagnostic terminal showing BLE discovery, GATT characteristic locking, and ELM327 responses.
+- **Long Press (`BOOT` button for 1.2s):** Toggles **Bench Demo Mode** on/off to preview all screens and color alerts on your desk without plugging into the vehicle. *(Set `START_IN_DEMO_MODE` to `true` in `include/config.h` to boot directly into Demo Mode.)*
 
 ---
 
-## 3. 2018 Ford Flex PIDs Used
+## 3. Alert Thresholds
+
+Configured in `include/config.h` (2018 Ford Flex door-jamb target: **35 PSI**):
+
+| Metric | Normal (Green) | Warning (Amber) | Critical (Red) |
+| :--- | :--- | :--- | :--- |
+| **Tire Pressure** | `30.1 – 40.9 PSI` | `≤ 30.0` or `≥ 41.0 PSI` | `≤ 26.0` or `≥ 45.0 PSI` |
+| **6F50 Trans Temp** | `< 215 °F` | `≥ 215 °F` | `≥ 235 °F` |
+| **Coolant Temp** | `< 218 °F` | `≥ 218 °F` | `≥ 230 °F` |
+| **Battery Voltage** | `> 12.2 V` | `≤ 12.2 V` | `≤ 11.7 V` |
+
+---
+
+## 4. 2018 Ford Flex PIDs Used
 
 | Parameter | Module Header | Mode + PID | Formula |
 | :--- | :--- | :--- | :--- |
@@ -41,3 +52,18 @@ Custom auxiliary gauge built on an **ESP32-C3 Super Mini** and a **1.28" 240x240
 | **Engine Coolant Temp (°F)** | `7E0` (PCM) | `0105` | `((A - 40) * 1.8) + 32` |
 | **Intake Air Temp (°F)** | `7E0` (PCM) | `010F` | `((A - 40) * 1.8) + 32` |
 | **Battery Voltage (V)** | Adapter | `ATRV` | Direct float parse |
+
+---
+
+## 5. Build & Flash (PlatformIO)
+
+```bash
+# Build firmware
+pio run
+
+# Upload to Waveshare ESP32-S3-Touch-AMOLED-1.75
+pio run -t upload
+
+# Open USB Serial monitor (115200 baud)
+pio device monitor
+```

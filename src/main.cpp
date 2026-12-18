@@ -7,7 +7,7 @@ VgateObdBle obd;
 RoundGaugeUI gauge;
 
 // Background FreeRTOS task for BLE scanning & ELM327 polling
-// Keeps the round TFT UI and BOOT button 100% responsive even during OBD waits
+// Keeps the round AMOLED UI and BOOT button responsive during OBD waits.
 void obdTask(void* pvParameters) {
     for (;;) {
         obd.update();
@@ -46,11 +46,14 @@ void handleBootButton() {
 void setup() {
     Serial.begin(115200);
     pinMode(PIN_BOOT_BTN, INPUT_PULLUP);
-    pinMode(PIN_STATUS_LED, OUTPUT);
-    digitalWrite(PIN_STATUS_LED, HIGH); // Active-LOW LED off initially
 
-    // 1. Initialize 1.28" 240x240 Round GC9A01 Display
-    gauge.begin();
+    // 1. Initialize the onboard 1.75" 466x466 CO5300 AMOLED.
+    if (!gauge.begin()) {
+        Serial.println("Gauge display startup failed; check the board configuration.");
+        while (true) {
+            delay(1000);
+        }
+    }
 
     // 2. Initialize Vgate iCar Pro BLE 4.0 Client
     obd.begin(START_IN_DEMO_MODE);
@@ -66,7 +69,7 @@ void setup() {
     );
 
     Serial.println("2018 Ford Flex Round Gauge Initialized!");
-    Serial.println("- Short-press BOOT (GPIO 9): Cycle Gauge Screens");
+    Serial.println("- Short-press BOOT (GPIO 0): Cycle Gauge Screens");
     Serial.println("- Long-press BOOT (1.2s): Toggle Bench Demo Mode vs Live BLE");
 }
 
@@ -78,15 +81,7 @@ void loop() {
     uint32_t now = millis();
     if (now - lastRenderMs >= 66) {
         lastRenderMs = now;
-        const FlexVehicleData& data = obd.getData();
         gauge.render(obd);
-
-        // Status LED: solid ON when connected to car, slow blink when scanning
-        if (data.state == ObdState::READY) {
-            digitalWrite(PIN_STATUS_LED, LOW); // Active LOW = ON
-        } else {
-            digitalWrite(PIN_STATUS_LED, (now / 500) % 2);
-        }
     }
 
     delay(10);

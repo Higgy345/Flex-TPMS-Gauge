@@ -2,17 +2,17 @@
 #include <Arduino.h>
 
 // ============================================================================
-// 1. ESP32-C3 SUPER MINI PIN DEFINITIONS (1.28" GC9A01 240x240 Round TFT)
+// 1. WAVESHARE ESP32-S3-TOUCH-AMOLED-1.75 PIN DEFINITIONS
 // ============================================================================
-#define PIN_TFT_SCLK  4   // SCL / SCK / CLK
-#define PIN_TFT_MOSI  6   // SDA / MOSI / DIN
-#define PIN_TFT_CS    7   // CS
-#define PIN_TFT_DC    2   // DC
-#define PIN_TFT_RST   3   // RST
-#define PIN_TFT_BL    1   // BLK (Backlight PWM - optional, or tie BLK to 3.3V)
+#define PIN_TFT_SCLK  38
+#define PIN_TFT_IO0    4
+#define PIN_TFT_IO1    5
+#define PIN_TFT_IO2    6
+#define PIN_TFT_IO3    7
+#define PIN_TFT_CS    12
+#define PIN_TFT_RST   39
 
-#define PIN_BOOT_BTN  9   // Built-in BOOT button on ESP32-C3 Super Mini
-#define PIN_STATUS_LED 8  // Built-in blue LED on ESP32-C3 Super Mini (Active LOW)
+#define PIN_BOOT_BTN   0
 
 // ============================================================================
 // 2. VGATE iCAR PRO BLE 4.0 CONFIGURATION

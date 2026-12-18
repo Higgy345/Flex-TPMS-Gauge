@@ -141,7 +141,7 @@ FlexVehicleData VgateObdBle::getData() const {
 
 void VgateObdBle::addLog(const String& line) {
     Serial.println("[LOG] " + line);
-    String clipped = line.length() > 26 ? line.substring(0, 26) : line;
+    String clipped = line.length() > 38 ? line.substring(0, 38) : line;
     portENTER_CRITICAL(&g_logMux);
     if (g_logCount < MAX_LOG_LINES) {
         g_logLines[g_logCount++] = clipped;
