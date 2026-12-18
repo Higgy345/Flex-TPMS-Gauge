@@ -1,3 +1,5 @@
+<img width="271" height="365" alt="Screenshot 2026-11-18 164741" src="https://github.com/user-attachments/assets/d9b48de3-aaf1-436d-9070-3f7e67b3e2a9" />
+
 # 2018 Ford Flex (3.5L NA / 6F50) Round OBD2 BLE Gauge
 
 Custom auxiliary round gauge built on a **Waveshare ESP32-S3-Touch-AMOLED-1.75** (native 466×466 CO5300 AMOLED) communicating wirelessly with a **Vgate iCar Pro BLE 4.0** OBD2 adapter.
